@@ -9,7 +9,7 @@ ARG LCMS_VERSION=2.19-r0
 # renovate: datasource=apk depName=libheif versioning=apk
 ARG HEIF_VERSION=1.23.7-r0
 # renovate: datasource=apk depName=imagemagick versioning=apk
-ARG MAGICK_VERSION=7.1.2.35-r0
+ARG MAGICK_VERSION=7.1.2.36-r0
 
 FROM golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS development
 ARG VIPS_VERSION
