@@ -114,6 +114,10 @@ Your application owns pending work and retries. See
 [concurrency settings](docs/operations.md#size-resources-for-your-workload) to
 reserve capacity for inspections alongside conversions.
 
+Logs are written to stdout. Set `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` to also send
+structured logs to a collector. See [OTLP log export](docs/operations.md#otlp-log-export)
+for a Compose example and receiver settings.
+
 The container runs as a non-root user and includes a health check. The examples
 above provide a read-only root filesystem, temporary storage, and resource
 limits. See [deployment and configuration](docs/operations.md) for all settings,

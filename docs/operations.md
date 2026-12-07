@@ -2,7 +2,8 @@
 
 Start with the [Docker and Compose examples](../README.md#run-with-docker).
 Image Transform processes images locally and needs no database, storage
-credentials, or outbound network access while serving requests.
+credentials, or outbound network access for image processing. Optional OTLP log
+export requires a network route to the configured receiver.
 
 ## Configuration
 
@@ -145,6 +146,46 @@ and `error_type`. Query strings, request bodies, cookies, authorization headers,
 image bytes, filenames, metadata, and raw codec errors are omitted. Monitor
 container memory and CPU alongside the frequency of `busy`, `timeout`, and
 `internal` errors.
+
+### OTLP log export
+
+Set `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` to a full HTTP or HTTPS logs URL to enable
+OTLP/HTTP protobuf export alongside JSON stdout. A typical collector uses
+`/v1/logs`; for direct Loki ingestion use `/otlp/v1/logs`. For example, with a
+collector on the same private Compose network:
+
+```yaml
+services:
+  image-transform:
+    environment:
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: http://collector:4318/v1/logs
+```
+
+For an authenticated receiver, use HTTPS and supply
+`OTEL_EXPORTER_OTLP_LOGS_HEADERS` from your deployment secrets, for example
+`Authorization=Bearer%20example-token`. Separate headers with commas and
+percent-encode their values. The logs-specific setting takes precedence over
+`OTEL_EXPORTER_OTLP_HEADERS`. The client connects directly and uses the system
+TLS trust store. The endpoint must include a path and be free of credentials,
+query strings, and fragments.
+
+The OTLP resource has `service.name=image-transform`. Access and image failure
+records carry the same status, operation, and timing fields as stdout where
+applicable. Export includes known API paths, standard HTTP methods, and request
+IDs up to 128 characters containing letters, digits, underscores, or hyphens.
+The service's generated IDs are also accepted within that limit. Unknown paths,
+free-form errors, and the listening address stay local.
+
+The service queues up to 1,024 pending records and exports batches in the
+background. Image requests and readiness remain available during a collector
+outage. Export is best effort. A full queue or a failed batch can lose records.
+On shutdown the service allows up to three seconds for a final flush. If a
+deployment already ships container stdout, choose one ingestion path to avoid
+duplicates.
+
+To check delivery, send a request with `X-Request-ID: otlp-smoke-1` to
+`GET /health`. In Loki, query
+`{service_name="image-transform"} | request_id="otlp-smoke-1"`.
 
 ## Stop or remove the service
 

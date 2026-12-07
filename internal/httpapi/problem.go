@@ -77,6 +77,6 @@ func writeProblem(w http.ResponseWriter, p *Problem) {
 
 func report(ctx context.Context, err error, operation string) *Problem {
 	p := failure(err)
-	requestLogger(ctx).WarnContext(ctx, "Image request failed", "operation", operation, "error_type", p.Type, "status", p.Status)
+	requestLogger(ctx).WarnContext(ctx, "Image request failed", "event", "image_request_failed", "operation", operation, "error_type", p.Type, "status", p.Status)
 	return p
 }

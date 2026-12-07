@@ -16,20 +16,33 @@ import (
 	"github.com/kilianlabs/image-transform/internal/config"
 	"github.com/kilianlabs/image-transform/internal/httpapi"
 	"github.com/kilianlabs/image-transform/internal/imageproc"
+	"github.com/kilianlabs/image-transform/internal/logging"
 	"github.com/kilianlabs/image-transform/internal/native"
 	"github.com/kilianlabs/image-transform/internal/service"
 )
 
 func main() {
-	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("service", "image-transform"))
 	if len(os.Args) == 2 && os.Args[1] == "healthcheck" {
 		os.Exit(healthcheck())
 	}
-	if err := run(); err != nil {
-		slog.Error("Image Transform stopped", "error", err)
-		os.Exit(1)
-	}
+	os.Exit(serve())
 }
+
+func serve() int {
+	stopLogging, err := logging.Start(os.Stdout)
+	if err != nil {
+		slog.Error("Image Transform stopped", "error", err)
+		return 1
+	}
+	defer stopLogging()
+	if err := run(); err != nil {
+		slog.Error("Image Transform stopped", "event", "service_stopped", "error", err)
+		return 1
+	}
+	slog.Info("Image Transform stopped", "event", "service_stopped")
+	return 0
+}
+
 func run() error {
 	cfg, err := config.Read(os.Getenv)
 	if err != nil {
@@ -59,7 +72,7 @@ func run() error {
 	server := httpapi.Server(net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port)), app.Handler, cfg.RequestTimeout)
 	errCh := make(chan error, 1)
 	go func() {
-		slog.Info("Image Transform listening", "address", server.Addr)
+		slog.Info("Image Transform listening", "event", "service_listening", "address", server.Addr)
 		errCh <- server.ListenAndServe()
 	}()
 	select {
@@ -78,7 +91,6 @@ func run() error {
 	// Native calls cannot be forcibly interrupted safely. Wait before shutting
 	// libvips down; the container stop timeout is the final process-level bound.
 	jobs.Wait()
-	slog.Info("Image Transform stopped")
 	return err
 }
 func healthcheck() int {
