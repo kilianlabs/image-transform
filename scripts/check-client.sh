@@ -6,7 +6,7 @@ OAPI_CODEGEN_VERSION=v2.9.0
 # renovate: datasource=go depName=github.com/oapi-codegen/runtime versioning=go-mod
 OAPI_RUNTIME_VERSION=v1.10.0
 # renovate: datasource=go depName=github.com/getkin/kin-openapi versioning=go-mod
-KIN_OPENAPI_VERSION=v0.153.0
+KIN_OPENAPI_VERSION=v0.154.0
 
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 go_version=$(go -C "$project_dir" list -m -f '{{.GoVersion}}')
