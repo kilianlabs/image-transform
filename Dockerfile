@@ -11,7 +11,7 @@ ARG HEIF_VERSION=1.23.7-r0
 # renovate: datasource=apk depName=imagemagick versioning=apk
 ARG MAGICK_VERSION=7.1.2.38-r0
 
-FROM golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS development
+FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS development
 ARG VIPS_VERSION
 ARG JXL_VERSION
 ARG WEBP_VERSION
